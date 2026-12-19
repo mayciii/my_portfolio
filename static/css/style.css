@@ -1428,10 +1428,12 @@ footer {
 
 /* ── CONTACT ── */
 .contact-grid {
-    display: block;
-    max-width: 760px;
-    margin: 20px auto 0;
-    text-align: center;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(32px, 6vw, 80px);
+    margin-top: 20px;
+    overflow-wrap: anywhere;
 }
 
 .contact-intro h2 {
@@ -1444,16 +1446,94 @@ footer {
 .contact-intro p {
     color: var(--muted);
     line-height: 1.75;
-    margin: 0 auto 36px;
+    margin: 0 0 36px;
     font-size: 1rem;
     max-width: 58ch;
 }
 
 .contact-details {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
     text-align: left;
+}
+
+.contact-form {
+    display: grid;
+    gap: 16px;
+    padding: clamp(20px, 3vw, 36px);
+    border: 1px solid var(--card-border);
+    border-radius: var(--r);
+    background: linear-gradient(145deg, rgba(108, 99, 255, .08), transparent 55%), var(--card);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 16px 60px rgba(108, 99, 255, .08);
+}
+
+.contact-form h3 {
+    font-size: clamp(1.35rem, 2vw, 1.65rem);
+    letter-spacing: -.03em;
+    margin-bottom: 6px;
+}
+
+.contact-form label {
+    font-size: .88rem;
+    font-weight: 500;
+    min-width: 0;
+}
+
+.contact-form label :is(input, textarea) {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px 14px;
+    font: 1rem/1.5 var(--font-body);
+    color: var(--text);
+    background: rgba(5, 9, 20, .55);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    transition: border-color 220ms, box-shadow 220ms;
+}
+
+.contact-form textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.contact-form :is(input, textarea):focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0, 212, 255, .12);
+}
+
+.contact-form button {
+    justify-content: center;
+}
+
+.contact-form button:disabled {
+    cursor: wait;
+    opacity: .7;
+    transform: none;
+}
+
+.contact-status {
+    color: var(--green);
+    font-size: .9rem;
+    text-align: center;
+}
+
+.contact-status:empty {
+    margin-top: -16px;
+}
+
+.contact-status.error {
+    color: #ff90b9;
+}
+
+@media (max-width: 860px) {
+    .contact-grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 600px;
+        margin-inline: auto;
+    }
 }
 
 .contact-detail-item {

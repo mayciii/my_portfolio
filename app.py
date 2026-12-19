@@ -1,7 +1,15 @@
 import os
-from flask import Flask, render_template, jsonify
+import re
+import smtplib
+import ssl
+from collections import deque
 from datetime import datetime
+from email.message import EmailMessage
+from threading import Lock
+from time import monotonic
+
 from dotenv import load_dotenv
+from flask import Flask, render_template, jsonify, request
 
 # Load environment variables from .env file (never commit credentials!)
 load_dotenv()
@@ -190,6 +198,80 @@ def home():
 @app.route("/api/portfolio")
 def api_portfolio():
     return jsonify(PORTFOLIO_DATA)
+
+
+# Keep a bounded, per-worker history of valid submission attempts.
+contact_attempts = deque()
+contact_lock = Lock()
+
+
+def contact_limit_reached(address):
+    with contact_lock:
+        now = monotonic()
+        while contact_attempts and contact_attempts[0][0] <= now - 600:
+            contact_attempts.popleft()
+        if len(contact_attempts) >= 30 or sum(ip == address for _, ip in contact_attempts) >= 3:
+            return True
+        contact_attempts.append((now, address))
+        return False
+
+
+@app.post("/api/contact")
+def contact():
+    # A cross-origin HTML form cannot set this custom header.
+    if request.headers.get("X-Requested-With") != "XMLHttpRequest":
+        return jsonify(error="Please use the contact form."), 403
+    if not request.content_length or request.content_length > 65536:
+        return jsonify(error="Please check the length of your message."), 413
+
+    form = request.form
+    if form.get("website"):
+        return jsonify(error="Submission rejected."), 400
+
+    name = form.get("name", "").strip()
+    email = form.get("email", "").strip()
+    subject = form.get("subject", "").strip()
+    message = form.get("message", "").replace("\r\n", "\n")
+    if not all((name, email, subject, message.strip())):
+        return jsonify(error="Please fill in all four fields."), 400
+    if len(name) > 100 or len(subject) > 150 or len(message) > 5000:
+        return jsonify(error="Please shorten your name, subject or message."), 400
+    if re.search(r"[\x00-\x1f\x7f]", name + subject):
+        return jsonify(error="Name and subject must each fit on one line."), 400
+
+    local, _, domain = email.partition("@")
+    if (len(email) > 254 or len(local) > 64 or ".." in local
+            or local.startswith(".") or local.endswith(".")
+            or not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+", local)
+            or "." not in domain
+            or not all(re.fullmatch(r"(?!-)[a-zA-Z0-9-]{1,63}(?<!-)", part)
+                       for part in domain.split("."))):
+        return jsonify(error="Please enter a valid email address."), 400
+
+    sender = os.getenv("MAIL_USERNAME")
+    # Google displays app passwords in groups separated by spaces.
+    password = "".join(os.getenv("MAIL_PASSWORD", "").split())
+    if not sender or not password:
+        return jsonify(error="Messaging is unavailable. Please use the email link."), 503
+    if contact_limit_reached(request.remote_addr):
+        return jsonify(error="Too many requests. Please try again in 10 minutes."), 429
+
+    inquiry = EmailMessage()
+    inquiry["From"] = sender
+    inquiry["To"] = os.getenv("MAIL_RECIPIENT") or PORTFOLIO_DATA["email"]
+    inquiry["Reply-To"] = email
+    inquiry["Subject"] = f"[Portfolio] {subject}"
+    inquiry.set_content(f"Name: {name}\nEmail: {email}\nSubject: {subject}\n\n{message}")
+
+    try:
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=15) as smtp:
+            smtp.starttls(context=ssl.create_default_context())
+            smtp.login(sender, password)
+            smtp.send_message(inquiry)
+    except OSError as exc:
+        app.logger.error("Contact delivery failed (%s)", type(exc).__name__)
+        return jsonify(error="Could not send. Please try again later or use the email link."), 502
+    return jsonify(success=True)
 
 
 if __name__ == "__main__":

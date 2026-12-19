@@ -228,3 +228,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 });
+
+const contactForm = document.querySelector('.contact-form');
+contactForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = contactForm.querySelector('button');
+    if (button.disabled) return;
+
+    const label = button.querySelector('span');
+    const status = contactForm.querySelector('.contact-status');
+    const fields = contactForm.querySelectorAll('[required]');
+    const data = new FormData(contactForm);
+    button.disabled = true;
+    fields.forEach(field => field.readOnly = true);
+    label.textContent = 'Sending…';
+    status.textContent = '';
+    status.classList.remove('error');
+
+    try {
+        const response = await fetch(contactForm.action, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: data
+        });
+        const result = await response.json();
+        if (response.ok && result.success) {
+            contactForm.reset();
+            status.textContent = 'Thanks! Your message has been sent.';
+        } else {
+            status.classList.add('error');
+            status.textContent = result.error || 'Unable to send. Please try again later.';
+        }
+    } catch {
+        status.classList.add('error');
+        status.textContent = 'Could not confirm delivery. Check your connection or use the email link.';
+    } finally {
+        fields.forEach(field => field.readOnly = false);
+        button.disabled = false;
+        label.textContent = 'Send Message';
+    }
+});
