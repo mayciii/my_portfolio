@@ -4,7 +4,7 @@
 
 A personal developer portfolio built with Flask, showcasing my projects, skills, and certificates.
 
-🔗 **Live Site:** [my-portfolio-jahm.onrender.com](https://my-portfolio-jahm.onrender.com)
+🔗 **Live Site:** [mayciii.vercel.app](https://mayciii.vercel.app/)
 
 ---
 
@@ -22,8 +22,6 @@ A personal developer portfolio built with Flask, showcasing my projects, skills,
 ## 🚧 Upcoming Features
 
 - [ ] 🤖 AI Chatbot — a personal assistant that answers questions about me
-- [ ] 📄 Resume Viewer — visitors can view and download my resume
-- [ ] 🎨 UI/UX improvements
 - [ ] 📱 Better mobile responsiveness
 - [ ] ✨ More animations and interactions
 
