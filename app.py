@@ -187,8 +187,11 @@ PORTFOLIO_DATA = {
 
 
 def home():
+    cv_filename = "May_Sigrid_Dimaano_CV.pdf"
+    cv_path = os.path.join(app.static_folder, "documents", cv_filename)
     return render_template(
         "index.html",
+        cv_filename=cv_filename if os.path.isfile(cv_path) else None,
         data=PORTFOLIO_DATA,
         technologies=PORTFOLIO_DATA["technologies"],
         year=datetime.now().year,
@@ -248,10 +251,13 @@ def contact():
                        for part in domain.split("."))):
         return jsonify(error="Please enter a valid email address."), 400
 
-    sender = os.getenv("MAIL_USERNAME")
+    sender = os.getenv("MAIL_USERNAME", "").strip()
     # Google displays app passwords in groups separated by spaces.
     password = "".join(os.getenv("MAIL_PASSWORD", "").split())
     if not sender or not password:
+        missing = [key for key, value in (("MAIL_USERNAME", sender), ("MAIL_PASSWORD", password))
+                   if not value]
+        app.logger.error("Contact configuration missing or empty: %s", ", ".join(missing))
         return jsonify(error="Messaging is unavailable. Please use the email link."), 503
     if contact_limit_reached(request.remote_addr):
         return jsonify(error="Too many requests. Please try again in 10 minutes."), 429
