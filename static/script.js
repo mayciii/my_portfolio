@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ─── HERO: always visible on load ─── */
     document.querySelectorAll('.hero.reveal').forEach(el => el.classList.add('visible'));
 
+
     /* ══════════════════════════════════════
        TYPING ANIMATION
        ══════════════════════════════════════ */
