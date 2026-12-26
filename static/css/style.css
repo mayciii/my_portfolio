@@ -1361,18 +1361,68 @@ a.cert-fallback { color: var(--cyan); }
 
 /* ── EXPERIENCE TIMELINE ── */
 
+.experience-section {
+    position: relative;
+}
+
 .experience-section .section-header {
-    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.experience-controls:not([hidden]) {
+    display: flex;
+    gap: 10px;
+}
+
+.experience-controls button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1px solid rgba(0, 212, 255, .32);
+    color: var(--cyan);
+    cursor: pointer;
+    transition: background 220ms, opacity 220ms;
+}
+
+.experience-controls button:first-child svg { transform: rotate(180deg); }
+.experience-controls button:enabled:hover { background: rgba(0, 212, 255, .12); }
+.experience-controls button:disabled { opacity: .35; cursor: default; }
+.experience-section :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+@media (min-width: 1260px) {
+    .experience-controls button {
+        position: absolute;
+        top: 58%;
+    }
+    .experience-controls button:first-child { left: -28px; }
+    .experience-controls button:last-child { right: -28px; }
 }
 
 .experience-timeline {
+    --visible: 3;
+    --gap: clamp(24px, 2.3vw, 30px);
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px clamp(24px, 2.3vw, 30px);
-    background: var(--grad-h) center 6px / 100% 1px no-repeat;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% + var(--gap)) / var(--visible) - var(--gap));
+    gap: var(--gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-block: 14px 24px;
+    background: var(--grad-h) center 20px / 100% 1px no-repeat;
 }
 
 .timeline-item {
+    scroll-snap-align: start;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -1494,36 +1544,12 @@ a.cert-fallback { color: var(--cyan); }
     padding-top: 6px;
 }
 
-/* Give each marker its own rail when the timeline wraps. */
 @media (max-width: 1023px) {
-    .experience-timeline {
-        background: none;
-    }
-
-    .timeline-marker-col {
-        background: linear-gradient(90deg, transparent, var(--cyan), transparent)
-                    center / 100% 1px no-repeat;
-    }
-}
-
-@media (min-width: 701px) and (max-width: 1023px) {
-    .experience-timeline {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .timeline-item {
-        grid-column: span 2;
-    }
-
-    .timeline-item:last-child:nth-child(odd) {
-        grid-column: 2 / span 2;
-    }
+    .experience-timeline { --visible: 2; }
 }
 
 @media (max-width: 700px) {
-    .experience-timeline {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .experience-timeline { --visible: 1; }
 }
 
 /* ── CONTACT ── */

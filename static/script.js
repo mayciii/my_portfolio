@@ -69,6 +69,37 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.skills-grid, .projects-grid, .experience-timeline')
         .forEach(g => staggerObserver.observe(g));
 
+    const track = document.getElementById('experience-track');
+    if (track) {
+        const controls = document.querySelector('.experience-controls');
+        const [previous, next] = controls.querySelectorAll('button');
+        const updateControls = () => {
+            const max = track.scrollWidth - track.clientWidth;
+            controls.hidden = max <= 1;
+            previous.disabled = track.scrollLeft <= 1;
+            next.disabled = track.scrollLeft >= max - 1;
+        };
+        const move = direction => {
+            const step = track.firstElementChild.getBoundingClientRect().width
+                + parseFloat(getComputedStyle(track).columnGap);
+            track.scrollBy({
+                left: direction * step,
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+            });
+        };
+        previous.addEventListener('click', () => move(-1));
+        next.addEventListener('click', () => move(1));
+        track.addEventListener('keydown', event => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                move(event.key === 'ArrowRight' ? 1 : -1);
+            }
+        });
+        track.addEventListener('scroll', updateControls, { passive: true });
+        new ResizeObserver(updateControls).observe(track);
+        updateControls();
+    }
+
     /* ══════════════════════════════════════
        SKILL BAR ANIMATION
        Animate width when bars enter viewport

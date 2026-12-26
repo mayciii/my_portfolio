@@ -157,10 +157,23 @@
         <section id="experience" class="experience-section wrap reveal">
             <div class="section-label">// EXPERIENCE</div>
             <div class="section-header">
-                <h2>Experience</h2>
-                <p class="section-sub">Where I've been learning and growing</p>
+                <div>
+                    <h2 id="experience-title">Experience</h2>
+                    <p class="section-sub">Where I've been learning and growing</p>
+                </div>
+                <div class="experience-controls" hidden>
+                    {% for direction in ['Previous', 'Next'] %}
+                    <button type="button" aria-label="{{ direction }} experience" aria-controls="experience-track">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 12h16m-7-7 7 7-7 7"/>
+                        </svg>
+                    </button>
+                    {% endfor %}
+                </div>
             </div>
-            <div class="experience-timeline">
+            <div class="experience-timeline" id="experience-track" role="region" tabindex="0"
+                 aria-labelledby="experience-title" aria-roledescription="carousel">
                 {% for exp in data.experience %}
                 <div class="timeline-item">
                     <div class="timeline-marker-col" aria-hidden="true">
