@@ -9,7 +9,7 @@ from threading import Lock
 from time import monotonic
 
 from dotenv import load_dotenv
-from flask import Flask, render_template, jsonify, request
+from flask import Flask, render_template, jsonify, request, url_for
 
 # Load environment variables from .env file (never commit credentials!)
 load_dotenv()
@@ -115,13 +115,25 @@ PORTFOLIO_DATA = {
             "org": "FlyRank AI",
             "period": "July 2026 – Present",
             "logo": "images/experience/flyrank_logo.jpg",
-            "current": True,
+            "current": False,
             "description": (
                 "Completing the General AI Fluency track, building hands-on "
                 "AI/ML deliverables and applied machine learning workflows."
             ),
             "tags": ["AI/ML", "Applied AI", "Remote Internship"],
         },
+        {
+            "role": "Library Student Assistant – Collection and Technical Services",
+            "org": "Batangas State University - TNEU Lipa Campus",
+            "period": "November 2026 – December 2026",
+            "logo": "images/experience/batstateu_logo.jpg",
+            "current": False,
+            "description": (
+                "Assist in cataloging, classifying, and processing newly acquired library books, "
+                "periodicals, and instructional materials to ensure accurate database records"
+            ),
+            "tags": ["Onsite", "Library Management"],
+                },
         {
             "role": "DataCamp Scholar",
             "org": "DataCamp",
@@ -139,7 +151,7 @@ PORTFOLIO_DATA = {
             "org": "Matsuo-Iwasawa Lab U-Tokyo",
             "period": "September 2026 – Present",
             "logo": "images/experience/matsuologo.jpg",
-            "current": True,
+            "current": False,
             "description": (
                 "An educational program focused on Artificial Intelligence, data science, and machine learning, "
                 "providing hands-on learning experiences in data analysis, programming, and practical applications of AI technologies."
@@ -153,32 +165,62 @@ PORTFOLIO_DATA = {
             "title": "AI Fundamentals",
             "issuer": "DataCamp",
             "date": "2026",
-            "image": None,
+            "logo": "images/experience/datacamp.png",
+            "image": "images/certificates/previews/AI.png",
             "url": "https://www.datacamp.com/skill-verification/AIF0021180003185"
         },
         {
             "title": "Project Management",
             "issuer": "St. Paul University - Open University | Course",
             "date": "2026",
-            "image": None,
+            "logo": "images/certificates/logos/SPUP-Logo.png",
+            "image": "images/certificates/previews/PM.png",
+            "pdf": "images/certificates/pdfs/project-management.pdf",
             "url": "https://drive.google.com/file/d/1rrXaXt1GXxzTtCZPzCsShfHh1CkPPPNR/view?usp=sharing"
         },
         {
             "title": "Github Foundations",
             "issuer": "DataCamp | Skill Track",
             "date": "2026",
-            "image": None,
+            "logo": "images/experience/datacamp.png",
+            "image": "images/certificates/previews/github.png",
+            "pdf": "images/certificates/pdfs/github-foundations.pdf",
             "url": "https://www.datacamp.com/completed/statement-of-accomplishment/track/2c076bd6876e2b427fd8ae39c1cb8d6262334d96?utm_medium=organic_social&utm_campaign=sharewidget&utm_content=soa"
         },
         {
-            "title": "Understanding Machine Learning",
-            "issuer": "DataCamp | Course",
+            "title": "Web Development Fundamentals",
+            "issuer": "IBM SkillsBuild",
             "date": "2026",
-            "image": None,
-            "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/f9f5c2200ed477ef6f21b2f4fdd45b95b3dd451c"
+            "logo": "images/certificates/logos/IBM.png",
+            "image": "images/certificates/previews/Ibm_web.png",
+            "pdf": "images/certificates/pdfs/IBM_WEB.pdf",
+            "url": "https://www.credly.com/earner/earned/badge/2777af30-85d1-4463-856c-4b7416aca736"
+        },
+        {
+            "title": "2026 ASEAN Data Science Explorers ",
+            "issuer": "Asean Foundation & SAP Analytics Cloud",
+            "date": "2026",
+            "logo": "images/certificates/logos/sap-com-logo.png",
+            "image": "images/certificates/previews/SAP.png",
+            "pdf": "images/certificates/pdfs/IBM_WEB.pdf",
+        },
+        {
+            "title": "GDG Cloud Manila DevFest 2026: Hands-On Sessions ",
+            "issuer": "Google Developer Group Cloud Manila",
+            "date": "2026",
+            "logo": "images/certificates/logos/GDG.png",
+            "image": "images/certificates/previews/gdg.png",
+            "pdf": "images/certificates/pdfs/IBM_WEB.pdf",
         },
     ],
 }
+
+
+@app.template_filter("certificate_asset")
+def certificate_asset(path):
+    if path and os.path.isfile(os.path.join(app.static_folder, path)):
+        return url_for("static", filename=path)
+    return ""
 
 
 # ROUTES

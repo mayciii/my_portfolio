@@ -237,32 +237,7 @@
             </div>
         </section>
 
-        <!-- ─── CERTIFICATES ─── -->
-        <section id="certificates" class="certificates-section wrap reveal">
-            <div class="section-label">// ACHIEVEMENTS</div>
-            <div class="section-header">
-                <h2>Certificates & Credentials</h2>
-                <p class="section-sub">Courses, trainings, and certifications I've earned</p>
-            </div>
-            <div class="certificates-grid">
-                {% for cert in data.certificates %}
-                <div class="cert-card">
-                    <div class="cert-card-left">
-                        <span class="cert-provider">{{ cert.issuer|upper }}</span>
-                        <h3 class="cert-title">{{ cert.title }}</h3>
-                    </div>
-                    <div class="cert-card-right">
-                        <span class="cert-year">{{ cert.date }}</span>
-                        {% if cert.url is defined and cert.url %}
-                        <a href="{{ cert.url }}" target="_blank" rel="noopener" class="cert-cta">View Credential →</a>
-                        {% else %}
-                        <span class="cert-cta cert-cta--disabled">View Credential →</span>
-                        {% endif %}
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </section>
+        {% include "partials/certificates.html" %}
 
         <!-- ─── CONTACT ─── -->
         <section id="contact" class="contact-section wrap reveal">

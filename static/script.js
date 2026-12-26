@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (!entry.isIntersecting) return;
             const children = entry.target.querySelectorAll(
-                '.skill-card, .project-card, .cert-card, .timeline-item'
+                '.skill-card, .project-card, .timeline-item'
             );
             children.forEach((child, i) => {
                 child.style.opacity = '0';
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }, { threshold: 0.04 });
 
-    document.querySelectorAll('.skills-grid, .projects-grid, .certificates-grid, .experience-timeline')
+    document.querySelectorAll('.skills-grid, .projects-grid, .experience-timeline')
         .forEach(g => staggerObserver.observe(g));
 
     /* ══════════════════════════════════════
@@ -189,20 +189,133 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    /* ══════════════════════════════════════
-       CERTIFICATE CARD TILT
-       ══════════════════════════════════════ */
-    document.querySelectorAll('.cert-card').forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = (e.clientX - rect.left) / rect.width  - 0.5;
-            const y = (e.clientY - rect.top)  / rect.height - 0.5;
-            card.style.transform = `perspective(600px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-6px)`;
+    // Certificate gallery
+    const dialog = document.getElementById('cert-dialog');
+    const cards = [...document.querySelectorAll('#cert-grid .cert-card')];
+    if (dialog && cards.length) {
+        const toggle = document.querySelector('.cert-toggle');
+        const stage = dialog.querySelector('.cert-stage');
+        const fallback = stage.querySelector('.cert-fallback');
+        const verify = dialog.querySelector('.cert-verify');
+        const count = dialog.querySelector('.cert-count');
+        const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+        let index = 0;
+        let galleryScroll = 0;
+        let closing = false;
+
+        for (const logo of document.querySelectorAll('.cert-logo img')) {
+            logo.addEventListener('error', () => logo.remove(), { once: true });
+            if (logo.complete && !logo.naturalWidth) logo.remove();
+        }
+
+        toggle?.addEventListener('click', () => {
+            const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(expanded));
+            toggle.querySelector('span').textContent = expanded ? 'Show Less' : 'View All Certificates';
+            cards.forEach((card, i) => card.hidden = !expanded && i >= 6);
         });
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = '';
+
+        function previewPDF(url, title) {
+            if (!url) {
+                fallback.hidden = false;
+                return;
+            }
+            const pdf = document.createElement('object');
+            pdf.type = 'application/pdf';
+            pdf.data = url + '#view=Fit&navpanes=0';
+            pdf.setAttribute('aria-label', title);
+            const open = document.createElement('a');
+            open.href = url;
+            open.target = '_blank';
+            open.rel = 'noopener';
+            open.textContent = 'Open certificate PDF ↗';
+            open.className = 'cert-fallback';
+            pdf.append(open);
+            stage.append(pdf);
+        }
+
+        function showCertificate(next) {
+            index = (next + cards.length) % cards.length;
+            const card = cards[index];
+            const { image, pdf, url } = card.dataset;
+            const title = card.querySelector('.cert-title').textContent;
+            const issuer = card.querySelector('.cert-issuer').textContent;
+            const date = card.querySelector('.cert-date').textContent;
+            dialog.querySelector('#cert-name').textContent = title;
+            dialog.querySelector('#cert-detail').textContent = issuer + ' · ' + date;
+            if (count) count.textContent = (index + 1) + ' / ' + cards.length;
+            verify.hidden = !url;
+            verify.href = url;
+            fallback.querySelector('span').hidden = !url;
+            stage.replaceChildren(fallback);
+            fallback.hidden = true;
+            if (image) {
+                const img = new Image();
+                img.alt = title + ' — ' + issuer;
+                img.onerror = () => {
+                    if (!stage.contains(img)) return;
+                    img.remove();
+                    previewPDF(pdf, title);
+                };
+                img.src = image;
+                stage.append(img);
+            } else {
+                previewPDF(pdf, title);
+            }
+            dialog.scrollTop = 0;
+        }
+
+        const enter = [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'scale(1)' }];
+        cards.forEach((card, i) => card.addEventListener('click', () => {
+            galleryScroll = window.scrollY;
+            showCertificate(i);
+            dialog.showModal();
+            if (motion.matches) dialog.animate(enter, { duration: 200, easing: 'ease-out' });
+        }));
+
+        async function closePreview() {
+            if (closing) return;
+            closing = true;
+            if (motion.matches) {
+                await dialog.animate(enter, { duration: 150, direction: 'reverse' }).finished;
+            }
+            dialog.close();
+            stage.replaceChildren(fallback);
+            window.scrollTo({ top: galleryScroll, behavior: 'instant' });
+            closing = false;
+        }
+
+        dialog.querySelector('.cert-close').addEventListener('click', closePreview);
+        dialog.addEventListener('click', event => {
+            if (event.target === dialog) closePreview();
         });
-    });
+        dialog.addEventListener('cancel', event => {
+            event.preventDefault();
+            closePreview();
+        });
+        dialog.querySelector('.cert-prev')?.addEventListener('click', () => showCertificate(index - 1));
+        dialog.querySelector('.cert-next')?.addEventListener('click', () => showCertificate(index + 1));
+        dialog.addEventListener('keydown', event => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                showCertificate(index + (event.key === 'ArrowRight' ? 1 : -1));
+            }
+        });
+
+        let touchStart;
+        stage.addEventListener('touchstart', event => {
+            touchStart = event.touches.length === 1 ? event.touches[0] : null;
+        }, { passive: true });
+        stage.addEventListener('touchend', event => {
+            if (!touchStart) return;
+            const dx = event.changedTouches[0].clientX - touchStart.clientX;
+            const dy = event.changedTouches[0].clientY - touchStart.clientY;
+            touchStart = null;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                showCertificate(index + (dx < 0 ? 1 : -1));
+            }
+        });
+    }
 
 
     /* ══════════════════════════════════════

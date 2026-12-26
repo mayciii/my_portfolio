@@ -1,0 +1,79 @@
+{% macro arrow() -%}
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 12h16m-7-7 7 7-7 7"/>
+</svg>
+{%- endmacro %}
+
+{% macro award(size) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M10 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5M6 8h9M6 12h3"/>
+    <circle cx="17" cy="14" r="4"/>
+    <path d="m14.5 17-.5 5 3-2 3 2-.5-5"/>
+</svg>
+{%- endmacro %}
+
+<section id="certificates" class="certificates-section wrap reveal" aria-labelledby="cert-heading">
+    <div class="section-header cert-header">
+        <div>
+            <h2 id="cert-heading">Certificates</h2>
+            <p class="section-sub">Courses Completed. Skills Verified.</p>
+        </div>
+        {% if data.certificates|length > 6 %}
+        <button type="button" class="cert-toggle" aria-controls="cert-grid" aria-expanded="false">
+            <span>View All Certificates</span> {{ arrow() }}
+        </button>
+        {% endif %}
+    </div>
+    <div class="certificates-grid" id="cert-grid">
+        {% for cert in data.certificates %}
+        {% set logo = cert.logo|certificate_asset %}
+        <button type="button" class="cert-card" aria-haspopup="dialog" aria-controls="cert-dialog"
+                data-image="{{ cert.image|certificate_asset }}" data-pdf="{{ cert.pdf|certificate_asset }}"
+                data-url="{{ cert.url|default('', true) }}" {% if loop.index > 6 %}hidden{% endif %}>
+            <span class="cert-top">
+                <span class="cert-logo">
+                    {{ award(23) }}
+                    {% if logo %}<img src="{{ logo }}" alt="" width="44" height="44">{% endif %}
+                </span>
+                <span class="cert-date">{{ cert.date }}</span>
+            </span>
+            <span class="cert-title">{{ cert.title }}</span>
+            <span class="cert-issuer">{{ cert.issuer }}</span>
+            <span class="cert-action">View Certificate {{ arrow() }}</span>
+        </button>
+        {% endfor %}
+    </div>
+</section>
+
+<dialog id="cert-dialog" aria-labelledby="cert-name" aria-describedby="cert-detail">
+    <div class="cert-viewer">
+        <div class="cert-controls">
+            {% if data.certificates|length > 1 %}
+            <button type="button" class="cert-prev" aria-label="Previous certificate">{{ arrow() }}</button>
+            <span class="cert-count"></span>
+            <button type="button" class="cert-next" aria-label="Next certificate">{{ arrow() }}</button>
+            {% endif %}
+            <button type="button" class="cert-close" aria-label="Close preview" autofocus>
+                <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M5 5l14 14M19 5 5 19"/>
+                </svg>
+            </button>
+        </div>
+        <div class="cert-stage">
+            <div class="cert-fallback">
+                {{ award(56) }}
+                <p>Preview unavailable</p>
+                <span>Use the verification link to view the original credential.</span>
+            </div>
+        </div>
+        <div class="cert-caption">
+            <div aria-live="polite" aria-atomic="true">
+                <h3 id="cert-name"></h3>
+                <p id="cert-detail"></p>
+            </div>
+            <a class="cert-verify" target="_blank" rel="noopener noreferrer">Verify Credential {{ arrow() }}</a>
+        </div>
+    </div>
+</dialog>
