@@ -122,71 +122,61 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('.skills-grid').forEach(g => barObserver.observe(g));
 
-    /* ══════════════════════════════════════
-       STICKY NAVBAR SHRINK
-       ══════════════════════════════════════ */
-    const navbar = document.querySelector('.navbar');
-    const handleScroll = () => {
-        if (!navbar) return;
-        navbar.classList.toggle('shrink', window.scrollY > 60);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    // Navigation
+    const navbar = document.getElementById('navbar');
+    const navToggle = navbar.querySelector('.nav-toggle');
+    const navMenu = document.getElementById('navMenu');
+    const root = document.documentElement;
+    const compactNav = matchMedia('(max-width: 980px)');
 
-    /* ══════════════════════════════════════
-       SMOOTH SCROLL + MOBILE NAV CLOSE
-       ══════════════════════════════════════ */
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            const href = this.getAttribute('href');
-            if (href === '#') return;
-            const target = document.querySelector(href);
-            if (!target) return;
-            e.preventDefault();
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            // Close mobile nav if open
-            const navMenu = document.getElementById('navMenu');
-            const toggle  = document.querySelector('.nav-toggle');
-            if (navMenu?.classList.contains('open')) {
-                navMenu.classList.remove('open');
-                toggle?.setAttribute('aria-expanded', 'false');
-            }
-        });
-    });
-
-    /* ══════════════════════════════════════
-       MOBILE NAV TOGGLE
-       ══════════════════════════════════════ */
-    const navToggle = document.querySelector('.nav-toggle');
-    const navMenu   = document.getElementById('navMenu');
-    if (navToggle && navMenu) {
-        navToggle.addEventListener('click', () => {
-            const isOpen = navMenu.classList.toggle('open');
-            navToggle.setAttribute('aria-expanded', String(isOpen));
-        });
-        // Close on outside click
-        document.addEventListener('click', (e) => {
-            if (!navbar?.contains(e.target) && navMenu.classList.contains('open')) {
-                navMenu.classList.remove('open');
-                navToggle.setAttribute('aria-expanded', 'false');
-            }
-        });
+    function setMenu(open) {
+        navMenu.classList.toggle('open', open);
+        navToggle.setAttribute('aria-expanded', String(open));
+        navToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
     }
 
-    /* ══════════════════════════════════════
-       ACTIVE NAV LINK ON SCROLL
-       ══════════════════════════════════════ */
-    const sections = document.querySelectorAll('section[id]');
-    const navLinks  = document.querySelectorAll('.nav-menu a');
-    const activeLinkObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                navLinks.forEach(a => a.classList.remove('active'));
-                const link = document.querySelector(`.nav-menu a[href="#${entry.target.id}"]`);
-                if (link) link.classList.add('active');
-            }
-        });
-    }, { threshold: 0.35 });
-    sections.forEach(s => activeLinkObserver.observe(s));
+    navToggle.addEventListener('click', () => setMenu(!navMenu.classList.contains('open')));
+    compactNav.addEventListener('change', () => setMenu(false));
+    document.addEventListener('click', event => {
+        if (navMenu.classList.contains('open') && !navToggle.contains(event.target)) setMenu(false);
+    });
+    document.addEventListener('focusin', event => {
+        if (navMenu.classList.contains('open') && !navbar.querySelector('nav').contains(event.target)) setMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && navMenu.classList.contains('open')) {
+            setMenu(false);
+            navToggle.focus();
+        }
+    });
+
+    const destinations = [...navbar.querySelectorAll('.nav-menu a, .nav-cta')].map(link => ({
+        link, section: document.querySelector(link.hash)
+    }));
+    let currentLink;
+
+    function updateNavigation(resized = false) {
+        const atEnd = window.scrollY + innerHeight >= root.scrollHeight - 2;
+        const marker = Math.max(110, innerHeight * .28);
+        const active = destinations.findLast(({ section }) => atEnd || section.getBoundingClientRect().top <= marker);
+        const link = (active || destinations[0]).link;
+        if (!resized && link === currentLink) return;
+        if (link !== currentLink) {
+            currentLink?.removeAttribute('aria-current');
+            link.setAttribute('aria-current', 'location');
+            currentLink = link;
+        }
+        if (!compactNav.matches) {
+            const inMenu = navMenu.contains(link);
+            navMenu.style.setProperty('--line-width', (inMenu ? link.offsetWidth : 0) + 'px');
+            if (inMenu) navMenu.style.setProperty('--line-x', link.offsetLeft + 'px');
+        }
+    }
+
+    window.addEventListener('scroll', () => updateNavigation(), { passive: true });
+    window.addEventListener('resize', () => updateNavigation(true));
+    document.fonts.ready.then(() => updateNavigation(true));
+    updateNavigation();
 
     /* ══════════════════════════════════════
        SKILL CARD 3D TILT
