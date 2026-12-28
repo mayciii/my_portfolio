@@ -202,7 +202,6 @@ PORTFOLIO_DATA = {
             "date": "2026",
             "logo": "images/certificates/logos/sap-com-logo.png",
             "image": "images/certificates/previews/SAP.png",
-            "pdf": "images/certificates/pdfs/IBM_WEB.pdf",
         },
         {
             "title": "GDG Cloud Manila DevFest 2026: Hands-On Sessions ",
@@ -210,7 +209,6 @@ PORTFOLIO_DATA = {
             "date": "2026",
             "logo": "images/certificates/logos/GDG.png",
             "image": "images/certificates/previews/gdg.png",
-            "pdf": "images/certificates/pdfs/IBM_WEB.pdf",
         },
     ],
 }
@@ -218,9 +216,22 @@ PORTFOLIO_DATA = {
 
 @app.template_filter("certificate_asset")
 def certificate_asset(path):
-    if path and os.path.isfile(os.path.join(app.static_folder, path)):
-        return url_for("static", filename=path)
-    return ""
+    if not path:
+        return ""
+    try:
+        info = os.stat(os.path.join(app.static_folder, path))
+    except FileNotFoundError:
+        return ""
+    return url_for("static", filename=path, v=f"{info.st_mtime_ns:x}-{info.st_size:x}")
+
+
+@app.after_request
+def cache_certificate_assets(response):
+    if (request.endpoint == "static" and request.args.get("v")
+            and request.view_args["filename"].startswith("images/certificates/")
+            and response.status_code in (200, 304)):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response
 
 
 # ROUTES

@@ -246,6 +246,35 @@ document.addEventListener('DOMContentLoaded', () => {
             cards.forEach((card, i) => card.hidden = !expanded && i >= 6);
         });
 
+        // Reuse in-flight downloads as well as images already decoded by the browser.
+        const previews = new Map();
+        function getPreview(card, priority = 'low') {
+            const src = card.dataset.image;
+            if (!src) return;
+            let img = previews.get(src);
+            if (!img) {
+                img = new Image();
+                img.decoding = 'async';
+                img.fetchPriority = priority;
+                previews.set(src, img);
+                img.addEventListener('error', () => previews.delete(src), { once: true });
+                img.src = src;
+            }
+            if (priority === 'high') img.fetchPriority = 'high';
+            return img;
+        }
+
+        if (!navigator.connection?.saveData) {
+            const warmup = new IntersectionObserver(entries => {
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) continue;
+                    warmup.unobserve(entry.target);
+                    getPreview(entry.target);
+                }
+            }, { rootMargin: '900px 0px' });
+            cards.forEach(card => warmup.observe(card));
+        }
+
         function previewPDF(url, title) {
             if (!url) {
                 fallback.hidden = false;
@@ -268,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
         function showCertificate(next) {
             index = (next + cards.length) % cards.length;
             const card = cards[index];
-            const { image, pdf, url } = card.dataset;
+            const { pdf, url } = card.dataset;
             const title = card.querySelector('.cert-title').textContent;
             const issuer = card.querySelector('.cert-issuer').textContent;
             const date = card.querySelector('.cert-date').textContent;
@@ -280,15 +309,20 @@ document.addEventListener('DOMContentLoaded', () => {
             fallback.querySelector('span').hidden = !url;
             stage.replaceChildren(fallback);
             fallback.hidden = true;
-            if (image) {
-                const img = new Image();
+            const img = getPreview(card, 'high');
+            stage.removeAttribute('aria-busy');
+            if (img) {
                 img.alt = title + ' — ' + issuer;
+                if (!img.complete) stage.setAttribute('aria-busy', 'true');
+                img.onload = () => {
+                    if (stage.contains(img)) stage.removeAttribute('aria-busy');
+                };
                 img.onerror = () => {
                     if (!stage.contains(img)) return;
+                    stage.removeAttribute('aria-busy');
                     img.remove();
                     previewPDF(pdf, title);
                 };
-                img.src = image;
                 stage.append(img);
             } else {
                 previewPDF(pdf, title);
@@ -312,6 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             dialog.close();
             stage.replaceChildren(fallback);
+            stage.removeAttribute('aria-busy');
             window.scrollTo({ top: galleryScroll, behavior: 'instant' });
             closing = false;
         }
