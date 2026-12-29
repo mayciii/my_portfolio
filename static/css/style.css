@@ -370,14 +370,8 @@ footer {
 }
 
 .logo-mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    border: 1px solid rgba(0, 212, 255, 0.25);
-    background: rgba(0, 212, 255, 0.06);
+    flex-shrink: 0;
+    object-fit: contain;
 }
 
 .logo-dot {
@@ -561,13 +555,13 @@ footer {
     .navbar { width: calc(100% - 20px); top: 10px; margin-top: 10px; }
     .nav-inner { gap: 5px; padding: 6px 6px 6px 14px; }
     .nav-logo { font-size: clamp(.875rem, 3.8vw, 1rem); gap: 5px; }
-    .navbar .logo-mark { width: 22px; height: 22px; }
+    .logo-mark { width: 32px; height: 32px; }
     .nav-cta { font-size: .84rem; padding-inline: 13px; gap: 5px; }
     .nav-toggle { border: 0; background: transparent; }
 }
 
 @media (max-width: 374px) {
-    .navbar .logo-mark { display: none; }
+    .logo-mark { width: 28px; height: 28px; }
     .nav-logo { font-size: .84rem; }
     .nav-inner { gap: 2px; padding-left: 12px; }
     .nav-cta { padding-inline: 9px; gap: 4px; font-size: .78rem; }
