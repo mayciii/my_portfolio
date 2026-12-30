@@ -444,17 +444,35 @@ footer {
 
 .nav-menu a:is(:hover, [aria-current]) { color: var(--cyan); }
 
-.nav-menu::after {
-    content: '';
+.pup-lane {
     position: absolute;
-    bottom: 1px;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.pixel-pup {
+    position: absolute;
+    bottom: 4px;
     left: 0;
-    width: var(--line-width, 0px);
-    height: 2px;
-    border-radius: 2px;
-    background: var(--grad-h);
-    transform: translateX(var(--line-x, 0px));
-    transition: transform 320ms var(--ease), width 240ms var(--ease);
+    width: 28px;
+    height: 20px;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.pup-lane i {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: var(--cyan);
+}
+
+@media (min-width: 981px) {
+    .nav-inner { padding-block: 5px 25px; }
+    .nav-logo { transform: translateY(10px); }
+    .nav-cta { min-height: 40px; }
 }
 
 .nav-cta, .nav-toggle {
@@ -539,16 +557,16 @@ footer {
         box-shadow: 0 12px 36px rgba(4, 12, 36, .18);
     }
     .nav-menu.open { display: block; }
-    .nav-menu::after, .nav-menu li + li::before { display: none; }
+    .nav-menu li + li::before { display: none; }
     .nav-menu li + li { border-top: 1px solid var(--nav-line); }
-    .nav-menu a { flex: 1; margin: 0; }
-    .nav-menu a[aria-current]::after {
-        content: '';
-        width: 24px;
-        height: 2px;
-        margin-left: auto;
-        background: var(--grad-h);
+    .nav-menu a { position: relative; flex: 1; margin: 0; }
+    .nav-menu .pixel-pup {
+        width: 21px;
+        height: 15px;
+        inset: 50% 4px auto auto;
+        translate: 0 -50%;
     }
+    .pup-lane { display: none; }
 }
 
 @media (max-width: 580px) {
@@ -569,7 +587,7 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .navbar *, .nav-menu::after { transition: none; animation: none; }
+    .navbar * { transition: none; animation: none; }
 }
 
 /* ── HERO ── */

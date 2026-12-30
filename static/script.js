@@ -126,7 +126,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.getElementById('navbar');
     const navToggle = navbar.querySelector('.nav-toggle');
     const navMenu = document.getElementById('navMenu');
-    const root = document.documentElement;
     const compactNav = matchMedia('(max-width: 980px)');
 
     function setMenu(open) {
@@ -150,33 +149,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    const destinations = [...navbar.querySelectorAll('.nav-menu a, .nav-cta')].map(link => ({
-        link, section: document.querySelector(link.hash)
-    }));
-    let currentLink;
-
-    function updateNavigation(resized = false) {
-        const atEnd = window.scrollY + innerHeight >= root.scrollHeight - 2;
-        const marker = Math.max(110, innerHeight * .28);
-        const active = destinations.findLast(({ section }) => atEnd || section.getBoundingClientRect().top <= marker);
-        const link = (active || destinations[0]).link;
-        if (!resized && link === currentLink) return;
-        if (link !== currentLink) {
-            currentLink?.removeAttribute('aria-current');
-            link.setAttribute('aria-current', 'location');
-            currentLink = link;
-        }
-        if (!compactNav.matches) {
-            const inMenu = navMenu.contains(link);
-            navMenu.style.setProperty('--line-width', (inMenu ? link.offsetWidth : 0) + 'px');
-            if (inMenu) navMenu.style.setProperty('--line-x', link.offsetLeft + 'px');
-        }
-    }
-
-    window.addEventListener('scroll', () => updateNavigation(), { passive: true });
-    window.addEventListener('resize', () => updateNavigation(true));
-    document.fonts.ready.then(() => updateNavigation(true));
-    updateNavigation();
 
     /* ══════════════════════════════════════
        SKILL CARD 3D TILT
