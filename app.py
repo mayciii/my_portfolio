@@ -113,7 +113,7 @@ PORTFOLIO_DATA = {
         {
             "role": "AI & Machine Learning Intern",
             "org": "FlyRank AI",
-            "period": "July 2026 – Present",
+            "period": "July 2026 – November 2026",
             "logo": "images/experience/flyrank_logo.jpg",
             "current": False,
             "description": (
@@ -149,7 +149,7 @@ PORTFOLIO_DATA = {
         {
             "role": "Data Science & AI Trainee",
             "org": "Matsuo-Iwasawa Lab U-Tokyo",
-            "period": "September 2026 – Present",
+            "period": "September 2026 – December 2026",
             "logo": "images/experience/matsuologo.jpg",
             "current": False,
             "description": (
